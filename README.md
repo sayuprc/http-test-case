@@ -8,7 +8,7 @@ A library for HTTP testing.
 
 |name|version|
 |---|---|
-|PHP|^8.4|
+|PHP|^8.5|
 |PHPUnit|^13.0|
 
 ## Installation
