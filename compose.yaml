@@ -1,7 +1,7 @@
 services:
   php:
-    image: http-test-case:v6.x
-    container_name: http-test-case-v6.x
+    image: http-test-case:v7.x
+    container_name: http-test-case-v7.x
     tty: true
     volumes:
       - .:/var/www/html
