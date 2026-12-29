@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace HttpTest;
 
+use Exception;
 use InvalidArgumentException;
 use JsonException;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,7 @@ use RuntimeException;
  *     json?: array<mixed>,
  *     multipart?: array<multipart_body>
  * }
- * @phpstan-type multipart_body array{name?: string, contents?: string, filename?: string, content-type?: string}
+ * @phpstan-type multipart_body array{name?: string, contents?: string|resource, filename?: string, content-type?: string}
  */
 abstract class HttpTestCase extends TestCase
 {
@@ -284,12 +285,16 @@ abstract class HttpTestCase extends TestCase
 
             fwrite($resource, sprintf("\r\nContent-Type: %s", $contentType));
 
-            if (is_resource($item['contents'])) {
+            if (is_string($item['contents'])) {
+                $contents = $item['contents'];
+            } else {
                 $contents = stream_get_contents($item['contents'], null, 0);
 
+                if ($contents === false) {
+                    throw new Exception('Failed to read contents from stream.');
+                }
+
                 fclose($item['contents']);
-            } else {
-                $contents = $item['contents'];
             }
 
             fwrite($resource, sprintf("\r\n\r\n%s\r\n", $contents));
